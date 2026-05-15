@@ -1,0 +1,643 @@
++++++++++=Univariate, Bivariate and Multivariate Regression+++++++++++++++++++
+
+
+# Importing required libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
+
+# Loading iris dataset
+iris = load_iris()
+
+# Creating dataframe
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+
+# Adding target column
+df['Species'] = iris.target
+
+# Mapping target values to names
+df['Species'] = df['Species'].map({
+    0: 'Setosa',
+    1: 'Versicolor',
+    2: 'Virginica'
+})
+
+print(df.head())
+
+# ---------------- UNIVARIATE ANALYSIS ----------------
+plt.figure(figsize=(8,5))
+plt.hist(df['sepal length (cm)'], bins=10)
+plt.title("Univariate Analysis")
+plt.xlabel("Sepal Length")
+plt.ylabel("Frequency")
+plt.show()
+
+# ---------------- BIVARIATE ANALYSIS ----------------
+plt.figure(figsize=(8,5))
+sns.scatterplot(
+    x='sepal length (cm)',
+    y='petal length (cm)',
+    hue='Species',
+    data=df
+)
+
+plt.title("Bivariate Analysis")
+plt.show()
+
+# ---------------- MULTIVARIATE ANALYSIS ----------------
+sns.pairplot(df, hue='Species')
+plt.show()
+
+
+___________________________________________________________________________________________________________________________________________________________
+
+++++++++++++++++++++++++Linear Regression++++++++++++++++++++++++
+
+dataset:not needed for this code 
+
+# Importing libraries
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+# Sample data
+X = np.array([1,2,3,4,5,6,7,8,9,10]).reshape(-1,1)
+Y = np.array([2,4,5,4,5,7,8,9,10,12])
+
+# Creating model
+model = LinearRegression()
+
+# Training model
+model.fit(X, Y)
+
+# Prediction
+Y_pred = model.predict(X)
+
+# Printing values
+print("Slope :", model.coef_[0])
+print("Intercept :", model.intercept_)
+
+# Accuracy
+score = r2_score(Y, Y_pred)
+print("R2 Score :", score)
+
+# Plotting graph
+plt.scatter(X, Y)
+plt.plot(X, Y_pred)
+plt.title("Linear Regression")
+plt.xlabel("X values")
+plt.ylabel("Y values")
+plt.show()
+
+____________________________________________________________________________________________________________
+
+++++++++++++++++++++=Logistic Regression+++++++++++++++++++++++++++
+
+# Importing libraries
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# Splitting dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=1
+)
+
+# Feature scaling
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Creating model
+model = LogisticRegression(max_iter=200)
+
+# Training model
+model.fit(X_train, Y_train)
+
+# Prediction
+Y_pred = model.predict(X_test)
+
+# Printing results
+print("Predicted Values")
+print(Y_pred)
+
+print("\nAccuracy :", accuracy_score(Y_test, Y_pred))
+
+# Confusion Matrix
+cm = confusion_matrix(Y_test, Y_pred)
+
+print("\nConfusion Matrix")
+print(cm)
+
+# Drawing confusion matrix heatmap
+plt.figure(figsize=(6,5))
+
+sns.heatmap(
+    cm,
+    annot=True,
+    cmap='Blues',
+    fmt='d',
+    xticklabels=iris.target_names,
+    yticklabels=iris.target_names
+)
+
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+
+plt.show()
+
+# Scatter plot of Iris dataset
+plt.figure(figsize=(6,5))
+
+plt.scatter(
+    X[:,0],
+    X[:,1],
+    c=Y
+)
+
+plt.xlabel("Sepal Length")
+plt.ylabel("Sepal Width")
+plt.title("Iris Dataset Scatter Plot")
+
+plt.show()
+
+_____________________________________________________________________________________________________________________________________________________
+
+++++++++++++++=Single Layer Perceptron+++++++++++++++++
+
+# Importing libraries
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Input dataset
+X = np.array([
+    [0,0],
+    [0,1],
+    [1,0],
+    [1,1]
+])
+
+# Target output (AND Gate)
+Y = np.array([0,0,0,1])
+
+# Initializing weights and bias
+weights = np.zeros(2)
+bias = 0
+
+# Learning rate
+lr = 0.1
+
+# Training perceptron
+for epoch in range(20):
+
+    for i in range(len(X)):
+
+        net_input = np.dot(X[i], weights) + bias
+
+        # Activation function
+        if net_input >= 0:
+            prediction = 1
+        else:
+            prediction = 0
+
+        # Error calculation
+        error = Y[i] - prediction
+
+        # Updating weights and bias
+        weights = weights + lr * error * X[i]
+        bias = bias + lr * error
+
+# Displaying final weights
+print("Final Weights :", weights)
+print("Final Bias :", bias)
+
+# Testing outputs
+print("\nTesting Outputs")
+
+for i in range(len(X)):
+
+    net_input = np.dot(X[i], weights) + bias
+
+    if net_input >= 0:
+        output = 1
+    else:
+        output = 0
+
+    print(X[i], "->", output)
+
+# Plotting points
+for i in range(len(X)):
+
+    if Y[i] == 0:
+        plt.scatter(X[i][0], X[i][1], marker='o', label='Class 0' if i == 0 else "")
+    else:
+        plt.scatter(X[i][0], X[i][1], marker='x', s=100, label='Class 1')
+
+# Decision boundary
+x_values = np.linspace(-0.5, 1.5, 100)
+
+if weights[1] != 0:
+    y_values = -(weights[0] * x_values + bias) / weights[1]
+    plt.plot(x_values, y_values)
+
+# Labels and title
+plt.xlim(-0.5, 1.5)
+plt.ylim(-0.5, 1.5)
+
+plt.xlabel("Input 1")
+plt.ylabel("Input 2")
+
+plt.title("Perceptron AND Gate")
+
+plt.legend()
+
+plt.grid(True)
+
+plt.show()
+
+________________________________________________________________________________________________________________
+
++++++++++++++++++++++++++++++++Multilayer Perceptron using Backpropagation++++++++++++++++++++++++++++++++++++++
+
+# Importing libraries
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+from sklearn.metrics import accuracy_score
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# Splitting dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=0
+)
+
+# Creating model
+mlp = MLPClassifier(
+    hidden_layer_sizes=(10,10),
+    max_iter=1000,
+    learning_rate_init=0.01,
+    random_state=1
+)
+
+# Training
+mlp.fit(X_train, Y_train)
+
+# Prediction
+Y_pred = mlp.predict(X_test)
+
+# Results
+print("Accuracy :", accuracy_score(Y_test, Y_pred))
+
+print("\nConfusion Matrix")
+print(confusion_matrix(Y_test, Y_pred))
+
+print("\nClassification Report")
+print(classification_report(Y_test, Y_pred))
+
+
+_____________________________________________________________________________________________-
+
+++++++++++++++++++++++++++++++==Face Recognition using SVM++++++++++++++++++++++++
+
+# Importing libraries
+import os
+import cv2
+import numpy as np
+
+from sklearn.svm import SVC
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+from sklearn.model_selection import train_test_split
+
+# Dataset path
+path = r"C:\Users\xnxx\Downloads\train"
+
+X = []
+y = []
+
+total_images = 0
+
+# Loading images
+for person in os.listdir(path):
+
+    person_path = os.path.join(path, person)
+
+    if not os.path.isdir(person_path):
+        continue
+
+    for img_name in os.listdir(person_path):
+
+        img_path = os.path.join(person_path, img_name)
+
+        total_images += 1
+
+        # Read image
+        img = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
+
+        if img is None:
+            continue
+
+        # Resize image
+        img = cv2.resize(img, (100, 100))
+
+        # Flatten image
+        X.append(img.flatten())
+
+        # Store label
+        y.append(person)
+
+# Convert to arrays
+X = np.array(X)
+y = np.array(y)
+
+# Encode labels
+le = LabelEncoder()
+
+y_encoded = le.fit_transform(y)
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y_encoded,
+    test_size=0.2,
+    random_state=42
+)
+
+# Create SVM model
+model = SVC(kernel='linear')
+
+# Train model
+model.fit(X_train, y_train)
+
+print("Training Completed")
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# =========================
+# RESULTS
+# =========================
+
+print("\n===== DEBUG SUMMARY =====")
+
+print("Total images:", total_images)
+print("Images processed:", len(X))
+print("Predictions made:", len(y_pred))
+
+# Accuracy
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+# Confusion Matrix
+print("\nConfusion Matrix:\n",
+      confusion_matrix(y_test, y_pred))
+
+# Classification Report
+print("\nClassification Report:\n",
+      classification_report(y_test, y_pred,
+                            target_names=le.classes_))
+
+______________________________________________________________________________________________________________
+
++++++++++++++++=Decision Tree Classification+++++++++++++++++++++++++
+
+# Importing required libraries
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.tree import plot_tree
+
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# Splitting dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.2,
+    random_state=1
+)
+
+# Creating Decision Tree model
+model = DecisionTreeClassifier(
+    criterion='entropy',
+    random_state=1
+)
+
+# Training model
+model.fit(X_train, Y_train)
+
+# Prediction
+Y_pred = model.predict(X_test)
+
+# Accuracy
+print("Accuracy :", accuracy_score(Y_test, Y_pred))
+
+# Confusion Matrix
+print("\nConfusion Matrix")
+print(confusion_matrix(Y_test, Y_pred))
+
+# Classification Report
+print("\nClassification Report")
+print(classification_report(Y_test, Y_pred))
+
+# Plotting Decision Tree
+plt.figure(figsize=(14,8))
+
+plot_tree(
+    model,
+    feature_names=iris.feature_names,
+    class_names=iris.target_names,
+    filled=True
+)
+
+plt.title("Decision Tree - Iris Dataset")
+
+plt.show()
+
+______________________________________________________________________________________________________
+
+++++++++++++++++++++++++++++++++++=Boosting Algorithm+++++++++++++++++++++++++++++++++++++++++++++
+
+# Importing libraries
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# Splitting dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.2,
+    random_state=0
+)
+
+# Creating AdaBoost model
+model = AdaBoostClassifier(
+    n_estimators=50,
+    learning_rate=1.0,
+    random_state=1
+)
+
+# Training model
+model.fit(X_train, Y_train)
+
+# Prediction
+Y_pred = model.predict(X_test)
+
+# Accuracy
+print("Accuracy :", accuracy_score(Y_test, Y_pred))
+
+# Confusion Matrix
+print("\nConfusion Matrix")
+print(confusion_matrix(Y_test, Y_pred))
+
+# Classification Report
+print("\nClassification Report")
+print(classification_report(Y_test, Y_pred))
+
+_________________________________________________________________________________________________
+
+++++++++++++++++++++++++++++==KNN and K-Means Clustering+++++++++++++++++++++++++++++=
+
+# Importing libraries
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.cluster import KMeans
+from sklearn.metrics import accuracy_score
+import pandas as pd
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# ---------------- KNN CLASSIFICATION ----------------
+
+# Splitting dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.2,
+    random_state=1
+)
+
+# Creating KNN model
+knn = KNeighborsClassifier(n_neighbors=3)
+
+# Training
+knn.fit(X_train, Y_train)
+
+# Prediction
+Y_pred = knn.predict(X_test)
+
+# Accuracy
+print("KNN Accuracy :", accuracy_score(Y_test, Y_pred))
+
+# ---------------- K-MEANS CLUSTERING ----------------
+
+# Creating KMeans model
+kmeans = KMeans(
+    n_clusters=3,
+    random_state=1,
+    n_init=10
+)
+
+# Training model
+kmeans.fit(X)
+
+# Cluster centers
+print("\nCluster Centers")
+print(kmeans.cluster_centers_)
+
+# Cluster labels
+print("\nCluster Labels")
+print(kmeans.labels_[:20])
+
+______________________________________________________________________________
+
++++++++++++++++++++PCA Dimensionality Reduction++++++++++++++++++++++++++++++
+
+# Importing libraries
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+# Loading dataset
+iris = load_iris()
+
+X = iris.data
+Y = iris.target
+
+# Standardizing dataset
+scaler = StandardScaler()
+
+X_scaled = scaler.fit_transform(X)
+
+# Applying PCA
+pca = PCA(n_components=2)
+
+principal_components = pca.fit_transform(X_scaled)
+
+# Creating dataframe
+pca_df = pd.DataFrame(
+    data=principal_components,
+    columns=['Principal Component 1',
+             'Principal Component 2']
+)
+
+# Displaying transformed data
+print("PCA Transformed Data")
+print(pca_df.head())
+
+# Explained variance ratio
+print("\nExplained Variance Ratio")
+print(pca.explained_variance_ratio_)
+
+# Total variance captured
+print("\nTotal Variance Captured")
+print(sum(pca.explained_variance_ratio_))
